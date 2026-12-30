@@ -140,6 +140,27 @@ def test_letter_call_and_its_cost(monkeypatch):
     assert "the listing" in sent["messages"][0]["content"]
 
 
+def test_redraft_sends_the_old_letter_and_the_request(monkeypatch):
+    sent = fake_client(monkeypatch, fake_reply())
+    ai.draft_letter("L", [], "B", "my own words", "old letter", "warmer opening")
+    content = sent["messages"][0]["content"]
+    for part in ("my own words", "old letter", "warmer opening"):
+        assert part in content
+    ai.draft_letter("L", [], "B", "", "old letter", "")  # no request: start fresh
+    assert "old letter" not in sent["messages"][0]["content"]
+
+
+def test_request_box_reaches_the_ai(client, monkeypatch):
+    paste(client)
+    assert "What should change" not in client.get("/jobs/1").text
+    client.post("/jobs/1/draft")
+    assert "What should change" in client.get("/jobs/1").text
+    seen = []
+    monkeypatch.setattr(ai, "draft_letter", lambda *a: seen.extend(a) or ("New", 0))
+    client.post("/jobs/1/draft", data={"request": "less stiff"})
+    assert seen[-2:] == ["I bring 99 years of Python.", "less stiff"]
+
+
 @pytest.mark.parametrize("answer", [
     fake_reply(stop_reason="max_tokens"),
     fake_reply(stop_reason="refusal", parsed_output=None),

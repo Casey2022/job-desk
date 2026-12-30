@@ -48,6 +48,8 @@
   </form>
 {% endif %}
 <form method="post" action="{{ url_for('draft', job_id=job.id) }}" data-busy="Writing. This can take a minute."{% if job.letter %} data-confirm="Replace this letter with a new draft?"{% endif %}>
+  {% if job.letter %}<label for="request">What should change in a new draft? <span class="quiet">(optional)</span></label>
+  <textarea id="request" name="request" rows="2" maxlength="2000" placeholder="Warmer opening, and say more about my client work"></textarea>{% endif %}
   <button{% if job.letter %} class="plain"{% endif %}>{{ "Draft again" if job.letter else "Draft a cover letter" }}</button>
 </form>
 {% endif %}

@@ -139,8 +139,11 @@ def create_app(db_path, profile_path=None, demo=False):
                 raise ai.AIError("The demo makes no AI calls.")
             if job["matches"] is None:
                 raise ai.AIError("Analyze the listing first.")
-            letter, cost = ai.draft_letter(job["listing"], job["matches"],
-                                           profiles.background_text(profile()))
+            me = profile()
+            letter, cost = ai.draft_letter(
+                job["listing"], job["matches"], profiles.background_text(me),
+                str(me.get("voice") or "").strip(), job["letter"],
+                request.form.get("request", "").strip()[:2000])
             cabinet.add_cost(job_id, cost)
             cabinet.update(job_id, letter=letter)
         except ai.AIError as error:

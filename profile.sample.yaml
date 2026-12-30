@@ -14,6 +14,12 @@ rules:
   towns: [Rochester, Irondequoit, Penfield, Henrietta, Greece, Webster, Pittsford, Brighton, Fairport, Victor]
   remote_ok: true
 
+# Optional: a paragraph you wrote yourself, such as part of an email. Letters copy
+# its style, not its facts. Remove the # marks to use it.
+# voice: |
+#   Hi Sam, quick update on the stockroom. The new tracker is working, and
+#   counting took two hours this week. Want to walk through it on Friday?
+
 # Everything below is what the AI model may use. Write only what is true:
 # the letter is built from these lines and nothing else.
 background:

@@ -57,6 +57,10 @@ flowchart TD
    [Claude API key](https://platform.claude.com/).
 3. Run `python3 app.py`.
 
+To make letters sound like you, add a paragraph of your own writing under
+`voice` in `profile.yaml`. To fix one letter, say what should change and draft it
+again.
+
 `profile.yaml`, `.env` and the database are ignored by Git, so they stay on
 your computer. Your background and the listings you paste are sent to the
 Claude API. Each job's page shows what its AI calls cost.

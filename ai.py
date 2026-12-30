@@ -89,15 +89,41 @@ DRAFT = f"""You write the body of a cover letter in the applicant's voice.
 
 {UNTRUSTED}
 
-- Use only facts from the background. Never add a skill, number, employer, client or result that \
-isn't there, and never make one sound bigger than it is.
-- Open with the piece of their work that fits this job best, not with "I am writing to apply".
-- Connect two or three of the strongest matches to what the job needs.
-- Name one important gap plainly, if there is one, and say what they have that is closest.
-- Plain, warm words. Three or four short paragraphs, 200 to 280 words. No bullet points, headings \
-or dashes used as punctuation.
-- Return only the paragraphs, with a blank line between them. The greeting, sign-off and contact \
-details are added later."""
+The reader should feel they've met a capable, friendly person, not read a resume in paragraph form.
+
+What's true
+- Use only facts from the background. Never add a skill, number, employer, client, result, memory \
+or feeling that isn't there, and never make one sound bigger than it is.
+- If the background says a project is a demo or has no users, call it a demo and move on. Don't \
+imply customers, and don't apologize for it.
+
+How it opens
+- Start with the employer's side: the problem this job exists to solve, or what makes the work \
+hard, drawn from the listing. Then connect it to something the applicant has done.
+- The first sentence must not start with a date or time ("This year", "In 2026"), with "I built" \
+or "I am writing", or with praise for the company.
+
+How it moves
+- Pick the two or three strongest matches and say why each matters for this job. Leave the rest to \
+the resume.
+- Carry one idea from paragraph to paragraph. Don't list projects or jobs one after another, and \
+don't start neighboring sentences the same way.
+- Mention the biggest gap in one relaxed sentence, then go straight to the closest thing they do \
+have. Don't announce it ("The important gap is") or list every missing tool.
+- End with a specific thing they'd like to talk about, in one or two sentences.
+
+How it sounds
+- Write the way a thoughtful person talks to someone they respect: contractions, everyday verbs, a \
+mix of short and longer sentences. If a sentence would sound odd said aloud, rewrite it.
+- Avoid stock phrases such as "bring that care to", "proven track record", "passionate about", \
+"leverage" and "I would welcome the opportunity".
+- If there is a writing sample, match its rhythm and word choice. Take no facts from it.
+- If there is a previous draft with a request, make the change asked for and keep what already \
+works. The rules about what's true still win.
+
+Three or four short paragraphs, 180 to 260 words. No bullet points, headings or dashes used as \
+punctuation. Return only the paragraphs, with a blank line between them. The greeting, sign-off \
+and contact details are added later."""
 
 
 def cost_of(usage):
@@ -158,9 +184,14 @@ def match(requirements, background):
     return result["marks"], cost
 
 
-def draft_letter(listing, matches, background):
+def draft_letter(listing, matches, background, voice="", previous="", request=""):
+    """Write a letter, or rewrite the previous one to follow a request."""
     marks = "\n".join(f"- {m['verdict']}: {m['text']}" for m in matches)
-    result, cost = _ask(DRAFT, f"<background>\n{background}\n</background>\n\n"
-                               f"<listing>\n{listing}\n</listing>\n\n"
-                               f"<matches>\n{marks}\n</matches>", Letter)
+    parts = [("background", background), ("listing", listing), ("matches", marks)]
+    if voice:
+        parts.append(("writing_sample", voice))
+    if previous and request:
+        parts += [("previous_draft", previous), ("request", request)]
+    content = "\n\n".join(f"<{tag}>\n{text}\n</{tag}>" for tag, text in parts)
+    result, cost = _ask(DRAFT, content, Letter)
     return result["body"].strip(), cost
