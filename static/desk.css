@@ -9,6 +9,11 @@ header, main { max-width: 860px; margin: 0 auto; padding: 16px 20px; }
 header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
 .brand { font-size: 1.2rem; font-weight: 700; color: var(--ink); text-decoration: none; }
 header nav { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-left: auto; } nav a { color: var(--main); }
+.row { position: relative; } .cover { color: inherit; text-decoration: none; } .cover::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+.cover:focus-visible { outline: none; } .cover:focus-visible::after { outline: 2px solid var(--main); outline-offset: 2px; } .posting { position: relative; z-index: 1; font-size: .92rem; }
+.full { width: 100%; margin: 8px 0 12px; } details.small { margin: 8px 0; }
+.tier0 { --rank: var(--bad); } .tier1 { --rank: var(--mid); } .tier2 { --rank: var(--main); }
+h2[class^="tier"] { color: var(--rank); } li[class*="tier"] { border-left: 6px solid var(--rank); } li[class*="tier"] .score { color: var(--rank); }
 header { position: sticky; top: 0; background: var(--bg); z-index: 1; } #letter, #requirements { scroll-margin-top: 150px; } header .flash { flex-basis: 100%; margin: 4px 0 0; overflow-wrap: anywhere; }
 .button { padding: 8px 14px; border-radius: 8px; background: var(--main); text-decoration: none; } nav a.button { color: light-dark(#fff, #14202a); }
 h1 { font-size: 1.4rem; margin: 24px 0 8px; } h2 { font-size: 1.1rem; margin: 28px 0 8px; }
@@ -23,7 +28,7 @@ button.danger { color: var(--bad); } button:disabled { opacity: .7; cursor: wait
 :focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
 form { margin: 12px 0; } .inline { display: flex; gap: 8px; align-items: center; }
 .jobs, .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-.row { display: flex; gap: 16px; align-items: center; color: inherit; text-decoration: none; }
+.row { display: flex; gap: 16px; align-items: center; }
 .row:hover { border-color: var(--main); } .faded { opacity: .75; }
 .score { font-size: 1.6rem; font-weight: 700; min-width: 2.2em; text-align: center; font-variant-numeric: tabular-nums; }
 .what { flex: 1; min-width: 0; display: grid; } .marks { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
@@ -39,6 +44,6 @@ q { display: block; color: var(--quiet); font-size: .92rem; margin-top: 4px; }
 a { color: var(--main); } .fix { display: inline-block; margin-top: 6px; font-size: .92rem; }
 h3 { font-size: 1rem; margin: 16px 0 4px; } .lines { padding-left: 20px; margin: 0; } .lines li { margin: 6px 0; overflow-wrap: anywhere; }
 pre { white-space: pre-wrap; font: inherit; overflow-wrap: anywhere; } details { margin: 28px 0 12px; }
-.skill { display: flex; gap: 16px; align-items: center; } .skill form, .card details { margin: 0; } .card details { margin-top: 10px; } .card.faded { opacity: .75; }
+.skill { display: flex; gap: 16px; align-items: center; } .skill form, .card details { margin: 0; } .card details { margin-top: 10px; } 
 input { font: inherit; padding: 8px 12px; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; } .wrap { flex-wrap: wrap; } .wrap input { flex: 1 1 260px; min-width: 0; }
 @media (max-width: 600px) { .skill { flex-wrap: wrap; } .skill form { width: 100%; } .row { flex-wrap: wrap; } .marks { width: 100%; justify-content: flex-start; } }

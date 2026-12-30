@@ -19,6 +19,7 @@ load_dotenv(Path(__file__).parent / ".env")
 
 import ai  # noqa: E402  (reads its model name from .env)
 import factcheck  # noqa: E402
+import links  # noqa: E402
 import my_profile as profiles  # noqa: E402
 import rules  # noqa: E402
 import scoring  # noqa: E402
@@ -108,22 +109,31 @@ def create_app(db_path, profile_path=None, demo=False):
     def desk():
         me = profile()
         jobs = sorted((describe(job, me) for job in cabinet.all()), key=ranking)
-        return render_template("desk.html", jobs=jobs, profile=me)
+        return render_template("desk.html", jobs=jobs, profile=me,
+                               link=links.tidy(request.args.get("link", "")) or "")
 
     @app.post("/jobs")
     def add():
         listing = request.form.get("listing", "").strip()
-        if LINK.search(listing) and len(LINK.sub("", listing).strip()) < MIN_LISTING:
-            flash("That's only a link, and Job Desk can't open links. Open the job page, "
-                  "copy the whole description and paste that.")
+        link = links.tidy(request.form.get("link", ""))
+        if link is None:
+            flash("That link doesn't look right. It should start with https://.")
             return redirect(url_for("desk"))
+        found = LINK.search(listing)
+        if found and len(LINK.sub("", listing).strip()) < MIN_LISTING:
+            flash("That's only a link, and Job Desk can't open links. I've put it in the link "
+                  "box. Now open the job page, copy the whole description and paste that.")
+            return redirect(url_for("desk", link=link or found.group()))
         if len(listing) < MIN_LISTING:
             flash("That looks too short to be a job listing. Paste the whole thing.")
             return redirect(url_for("desk"))
         if len(listing) > MAX_LISTING:
             flash(f"That's over {MAX_LISTING:,} characters. Paste only the job listing.")
             return redirect(url_for("desk"))
-        job_id = cabinet.add(listing)  # saved first, so a failed call loses nothing
+        if cabinet.with_link(link):
+            flash("You've already saved this job, so nothing was added.")
+            return redirect(url_for("job", job_id=cabinet.with_link(link)))
+        job_id = cabinet.add(listing, link)  # saved first, so a failed call loses nothing
         try:
             analyze(job_id)
         except ai.AIError as error:
@@ -196,10 +206,10 @@ def create_app(db_path, profile_path=None, demo=False):
     @app.get("/skills")
     def skill_list():
         jobs = cabinet.all()
-        ranked, closed, compared = skills.gather(jobs, cabinet.skill_statuses())
+        found = skills.gather(jobs, cabinet.skill_statuses())
         unnamed = [j for j in jobs if any(not r.get("skill") for r in j["matches"] or [])]
-        return render_template("skills.html", skills=ranked, closed=closed, compared=compared,
-                               unnamed=unnamed, profile=profile(), limit=skills.MAX_NAME,
+        return render_template("skills.html", **found, unnamed=unnamed, profile=profile(),
+                               limit=skills.MAX_NAME, tiers=skills.TIERS,
                                skill_statuses=skills.STATUSES)
 
     @app.post("/skills/status")
@@ -248,6 +258,20 @@ def create_app(db_path, profile_path=None, demo=False):
         flash("Letter saved.")
         return redirect(url_for("job", job_id=job_id) + "#letter")
 
+    @app.post("/jobs/<int:job_id>/link")
+    def save_link(job_id):
+        find(job_id)
+        link = links.tidy(request.form.get("link", ""))
+        other = cabinet.with_link(link) if link else None
+        if link is None:
+            flash("That link doesn't look right. It should start with https://.")
+        elif other and other != job_id:
+            flash("Another saved job already has that link. You may have added this one twice.")
+        else:
+            cabinet.update(job_id, link=link)
+            flash("Link saved." if link else "Link removed.")
+        return redirect(url_for("job", job_id=job_id))
+
     @app.post("/jobs/<int:job_id>/status")
     def set_status(job_id):
         find(job_id)
@@ -272,7 +296,7 @@ def load_demo(cabinet):
     sample = profiles.load(profiles.SAMPLE)
     background = profiles.background_text(sample)
     for item in json.loads((HERE / "examples" / "demo_jobs.json").read_text(encoding="utf-8")):
-        job_id = cabinet.add(item["listing"])
+        job_id = cabinet.add(item["listing"], item["link"])
         cabinet.update(job_id, facts=item["facts"], letter=item["letter"], status=item["status"],
                        checked_against=profiles.fingerprint(sample),
                        matches=scoring.settle(item["facts"]["requirements"], item["marks"],

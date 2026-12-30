@@ -86,7 +86,8 @@
         "skill": "Automated testing"
       }
     ],
-    "letter": "When scheduling software breaks, the person on the phone wants two things: a fix, and someone who explains it without making them feel silly. A job that does both is the one I've been looking for.\n\nThe explaining part I know well. At Lakeside Cable I took about 40 support calls a day. Now I lead a team of 6 at Corner Hardware, where I swapped a paper stock list for a tracker and cut weekly counting from 5 hours to 2. I bring 10 years of software experience to your team.\n\nI build software on my own time, too. Plant Pal, my Flask and SQLite app, reminds people to water their plants, and its 30 automated tests let me change it without breaking it. React would be new to me, but I learned Flask by making something people could use, and I'd go about it the same way.\n\nI'd love to hear which questions your customers ask most, and which ones a better help article could answer."
+    "letter": "When scheduling software breaks, the person on the phone wants two things: a fix, and someone who explains it without making them feel silly. A job that does both is the one I've been looking for.\n\nThe explaining part I know well. At Lakeside Cable I took about 40 support calls a day. Now I lead a team of 6 at Corner Hardware, where I swapped a paper stock list for a tracker and cut weekly counting from 5 hours to 2. I bring 10 years of software experience to your team.\n\nI build software on my own time, too. Plant Pal, my Flask and SQLite app, reminds people to water their plants, and its 30 automated tests let me change it without breaking it. React would be new to me, but I learned Flask by making something people could use, and I'd go about it the same way.\n\nI'd love to hear which questions your customers ask most, and which ones a better help article could answer.",
+    "link": "https://jobs.example.com/junior-support-developer"
   },
   {
     "status": "applied",
@@ -164,7 +165,8 @@
         "skill": "Cloud platforms"
       }
     ],
-    "letter": ""
+    "letter": "",
+    "link": "https://jobs.example.com/it-help-desk"
   },
   {
     "status": "saved",
@@ -231,6 +233,7 @@
         "skill": "Cloud platforms"
       }
     ],
-    "letter": ""
+    "letter": "",
+    "link": "https://jobs.example.com/python-developer"
   }
 ]

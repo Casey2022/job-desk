@@ -61,8 +61,8 @@ When a job shows a gap you can fill, click **Done this? Update your profile** on
 that row. Your words are saved to `profile.yaml` as typed, the file before the
 change is kept as `profile.backup.yaml`, and you can check the job again.
 
-**Skills to work on** counts every gap and partly across your jobs, so you can
-see what listings keep asking for. Set each skill to learning or done, and merge
+**Skills to work on** counts every gap and partly across your jobs and shows the
+top 15, colored by rank. The rest are still counted, so they can move up. Set each skill to learning or done, and merge
 two names for the same thing. When a gap becomes met, its count drops by itself.
 
 ![Skills ranked by how many listings ask for them](docs/skills.png)
@@ -89,7 +89,7 @@ don't measure how well the model reads or writes.
 
 - The number check can't catch an invented claim that has no number in it, or
   a real number used for the wrong thing. Read every letter before you send it.
-- It can't open links. Paste the text of the listing.
+- It can't open links. Paste the text of the listing, and save the link beside it.
 - Salaries become hourly rates by assuming a 40-hour week.
 - It's built for one person on one computer. Don't put it on the internet as
   it is: it has no login.

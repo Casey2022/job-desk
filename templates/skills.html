@@ -1,18 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Skills to work on · Job Desk{% endblock %}
-{% block main %}
-<h1>Skills to work on</h1>
-<p>Every gap and partly from the {{ compared }} listing{{ "" if compared == 1 else "s" }} you've compared, most wanted first.</p>
-{% if compared and compared < 5 %}<p class="quiet">With only a few listings, the order can change a lot. It means more as you add jobs.</p>{% endif %}
-{% if unnamed %}<p class="flash">Some comparisons were made before skills had names, so they show the listing's own wording. Open each one and use Check again:
-  {% for job in unnamed %}<a href="{{ url_for('job', job_id=job.id) }}#requirements">{{ (job.facts and job.facts.title) or "Job" }}</a>{{ "" if loop.last else ", " }}{% endfor %}.</p>{% endif %}
-{% if not skills %}<p class="quiet">No gaps yet. They appear here after you compare a listing.</p>{% endif %}
-<datalist id="names">{% for skill in skills %}<option value="{{ skill.name }}"></option>{% endfor %}</datalist>
-<ol class="jobs">
-  {% for skill in skills %}
-  <li class="card{% if skill.status in ("done", "not for me") %} faded{% endif %}">
+{% macro card(skill) %}
+  <li class="card{% if skill.rank %} tier{{ skill.tier }}{% endif %}">
     <div class="skill">
-      <span class="score">{{ skill.count }}</span>
+      <span class="score">{{ skill.rank or "–" }}</span>
       <span class="what"><strong>{{ skill.name }}</strong>
         <span class="quiet">in {{ skill.count }} of {{ compared }} · {% if skill.must %}must-have in {{ skill.must }}{% else %}nice to have{% endif %} · {% if skill.gaps == skill.count %}a gap{% elif skill.gaps %}a gap in {{ skill.gaps }}, partly in the rest{% else %}partly{% endif %}</span></span>
       <form class="inline" method="post" action="{{ url_for('set_skill_status') }}">
@@ -32,8 +23,22 @@
       </form>
     </details>
   </li>
-  {% endfor %}
-</ol>
+{% endmacro %}
+{% block main %}
+<h1>Skills to work on</h1>
+<p>Your top skills to focus on, up to 15, ranked by how many of your {{ compared }} compared listing{{ "" if compared == 1 else "s" }} ask for them.</p>
+{% if compared and compared < 5 %}<p class="quiet">With only a few listings, the order can change a lot. It means more as you add jobs.</p>{% endif %}
+{% if unnamed %}<p class="flash">Some comparisons were made before skills had names, so they show the listing's own wording. Open each one and use Check again:
+  {% for job in unnamed %}<a href="{{ url_for('job', job_id=job.id) }}#requirements">{{ (job.facts and job.facts.title) or "Job" }}</a>{{ "" if loop.last else ", " }}{% endfor %}.</p>{% endif %}
+{% if not (top or settled) %}<p class="quiet">No gaps yet. They appear here after you compare a listing.</p>{% endif %}
+<datalist id="names">{% for skill in top + more + settled %}<option value="{{ skill.name }}"></option>{% endfor %}</datalist>
+{% for group in top|groupby("tier") %}
+<h2 class="tier{{ group.grouper }}">{{ tiers[group.grouper] }}</h2>
+<ol class="jobs">{% for skill in group.list %}{{ card(skill) }}{% endfor %}</ol>
+{% endfor %}
+{% if more %}<details><summary>{{ more|length }} more skill{{ "" if more|length == 1 else "s" }}, still being counted</summary>
+<p class="quiet">These move up when more listings ask for them.</p><ol class="jobs">{% for skill in more %}{{ card(skill) }}{% endfor %}</ol></details>{% endif %}
+{% if settled %}<details><summary>{{ settled|length }} done or not for me</summary><ol class="jobs">{% for skill in settled %}{{ card(skill) }}{% endfor %}</ol></details>{% endif %}
 {% if closed %}<h2>No longer a gap</h2>
 <ul class="lines">{% for name in closed %}<li>{{ name }}</li>{% endfor %}</ul>{% endif %}
 {% endblock %}

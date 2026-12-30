@@ -7,6 +7,8 @@ comparisons each time, so when a gap becomes met, its count drops by itself.
 STATUSES = ["to do", "learning", "done", "not for me"]
 SETTLED = {"done", "not for me"}
 MAX_NAME = 60
+SHOWN = 15
+TIERS = ["Start here", "Next", "Later"]  # five skills each
 
 
 def name_of(row):
@@ -25,10 +27,15 @@ def known_names(jobs):
 
 
 def gather(jobs, statuses):
-    """One entry per skill, most wanted first. Settled skills sink to the end.
+    """Count every skill, then pick the ones to focus on.
 
-    Returns (open_skills, closed_names, compared), where closed_names are
-    skills you gave a status that no job calls a gap any more.
+    top      the 15 most wanted, each with a rank and a tier
+    more     the rest, still counted, so they can climb into the top
+    settled  skills you marked done or not for me
+    closed   skills you gave a status that no job calls a gap any more
+    compared how many jobs were counted
+
+    A skill you're learning always keeps a place in the top 15.
     """
     chosen = {name.casefold(): status for name, status in statuses.items()}
     compared = [job for job in jobs if job["matches"]]
@@ -50,7 +57,16 @@ def gather(jobs, statuses):
         skill["status"] = chosen.get(key, STATUSES[0])
         skill["count"], skill["must"] = len(skill.pop("ids")), len(skill["must"])
         skill["gaps"] = len(skill["gaps"])
-    ranked = sorted(found.values(), key=lambda s: (s["status"] in SETTLED, -s["count"],
-                                                   -s["must"], -s["gaps"], s["name"].casefold()))
-    closed = sorted((n for n in statuses if n.casefold() not in found), key=str.casefold)
-    return ranked, closed, len(compared)
+    ranked = sorted(found.values(), key=lambda s: (-s["count"], -s["must"], -s["gaps"],
+                                                   s["name"].casefold()))
+    active = [s for s in ranked if s["status"] not in SETTLED]
+    picked = {s["name"] for s in sorted(active, key=lambda s: s["status"] != "learning")[:SHOWN]}
+    top = [s for s in active if s["name"] in picked]
+    for place, skill in enumerate(top):
+        skill["rank"], skill["tier"] = place + 1, place // 5
+    return {"top": top,
+            "more": [s for s in active if s["name"] not in picked],
+            "settled": [s for s in ranked if s["status"] in SETTLED],
+            "closed": sorted((n for n in statuses if n.casefold() not in found),
+                             key=str.casefold),
+            "compared": len(compared)}

@@ -10,7 +10,8 @@ import sqlite3
 from contextlib import closing
 
 STATUSES = ["saved", "applied", "interview", "offer", "closed"]
-COLUMNS = {"listing", "facts", "matches", "letter", "status", "cost", "checked_against"}
+COLUMNS = {"listing", "facts", "matches", "letter", "status", "cost", "checked_against",
+           "link"}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
@@ -22,7 +23,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     letter  TEXT NOT NULL DEFAULT '',
     status  TEXT NOT NULL DEFAULT 'saved',
     cost    REAL NOT NULL DEFAULT 0,
-    checked_against TEXT  -- fingerprint of the profile the matches came from
+    checked_against TEXT,  -- fingerprint of the profile the matches came from
+    link    TEXT NOT NULL DEFAULT ''
 )"""
 
 
@@ -39,9 +41,11 @@ class Cabinet:
         with closing(self._open()) as conn, conn:
             conn.execute(SCHEMA)
             conn.execute(SKILLS)
-            # Databases made before this column existed get it added.
-            if "checked_against" not in {r["name"] for r in conn.execute("PRAGMA table_info(jobs)")}:
-                conn.execute("ALTER TABLE jobs ADD COLUMN checked_against TEXT")
+            # Databases made before these columns existed get them added.
+            have = {row["name"] for row in conn.execute("PRAGMA table_info(jobs)")}
+            for name, kind in (("checked_against", "TEXT"), ("link", "TEXT NOT NULL DEFAULT ''")):
+                if name not in have:
+                    conn.execute(f"ALTER TABLE jobs ADD COLUMN {name} {kind}")
 
     def _open(self):
         conn = sqlite3.connect(self.path)
@@ -55,9 +59,17 @@ class Cabinet:
             job[key] = json.loads(job[key]) if job[key] else None
         return job
 
-    def add(self, listing):
+    def add(self, listing, link=""):
         with closing(self._open()) as conn, conn:
-            return conn.execute("INSERT INTO jobs (listing) VALUES (?)", (listing,)).lastrowid
+            return conn.execute("INSERT INTO jobs (listing, link) VALUES (?, ?)",
+                                (listing, link)).lastrowid
+
+    def with_link(self, link):
+        """The id of the job saved with this link, if there is one."""
+        with closing(self._open()) as conn:
+            row = conn.execute("SELECT id FROM jobs WHERE link = ? AND link != ''",
+                               (link,)).fetchone()
+        return row["id"] if row else None
 
     def get(self, job_id):
         with closing(self._open()) as conn:

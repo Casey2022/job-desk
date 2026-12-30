@@ -23,23 +23,44 @@ def test_ranked_by_how_many_jobs_ask():
     jobs = [job(1, row("SQL"), row("Cloud platforms"), row("cloud platforms")),
             job(2, row("Cloud Platforms", "partial", must=False), row("Python", "met")),
             {"id": 3, "matches": None}]
-    ranked, closed, compared = skills.gather(jobs, {})
+    found = skills.gather(jobs, {})
+    ranked = found["top"]
     assert [(s["name"], s["count"]) for s in ranked] == [("Cloud platforms", 2), ("SQL", 1)]
     assert (ranked[0]["must"], ranked[0]["gaps"]) == (1, 1)
-    assert (closed, compared) == ([], 2)
+    assert (found["closed"], found["compared"]) == ([], 2)
 
 
 def test_settled_skills_sink_and_closed_gaps_are_kept():
     jobs = [job(1, row("AWS"), row("SQL")), job(2, row("AWS"), row("Docker", "met"))]
-    ranked, closed, _ = skills.gather(jobs, {"aws": "done", "Docker": "learning"})
-    assert [s["name"] for s in ranked] == ["SQL", "AWS"]
-    assert closed == ["Docker"]
+    found = skills.gather(jobs, {"aws": "done", "Docker": "learning"})
+    assert [s["name"] for s in found["top"]] == ["SQL"]
+    assert [s["name"] for s in found["settled"]] == ["AWS"]
+    assert found["closed"] == ["Docker"]
+
+
+def test_only_fifteen_are_shown_but_all_are_counted():
+    jobs = [job(n, *[row(f"Skill {i:02}") for i in range(20) if i >= n]) for n in range(1, 20)]
+    found = skills.gather(jobs, {"Skill 01": "learning", "Skill 19": "done"})
+    names = [s["name"] for s in found["top"]]
+    assert len(names) == 15
+    assert names[0] == "Skill 18"  # Skill 19 is asked for more, but it's done
+    assert names[-1] == "Skill 01"  # least wanted, kept because you're learning it
+    assert [s["name"] for s in found["more"]] == ["Skill 04", "Skill 03", "Skill 02"]
+    assert [s["rank"] for s in found["top"]] == list(range(1, 16))
+    assert [s["tier"] for s in found["top"]] == [0] * 5 + [1] * 5 + [2] * 5
+
+
+def test_a_skill_outside_the_list_can_climb_in():
+    jobs = [job(1, *[row(f"Skill {i:02}") for i in range(16)])]
+    assert [s["name"] for s in skills.gather(jobs, {})["more"]] == ["Skill 15"]
+    jobs.append(job(2, row("Skill 15")))
+    assert skills.gather(jobs, {})["top"][0]["name"] == "Skill 15"
 
 
 def test_an_older_comparison_uses_the_listing_wording():
     old = row("")
     del old["skill"]
-    assert skills.gather([job(1, old)], {})[0][0]["name"] == "As the listing says it"
+    assert skills.gather([job(1, old)], {})["top"][0]["name"] == "As the listing says it"
     assert skills.known_names([job(1, old, row("SQL")), job(2, row("sql"))]) == ["SQL"]
 
 
@@ -57,7 +78,8 @@ def client(path):
 
 def names(path):
     cabinet = Cabinet(path)
-    return {s["name"]: s for s in skills.gather(cabinet.all(), cabinet.skill_statuses())[0]}
+    found = skills.gather(cabinet.all(), cabinet.skill_statuses())
+    return {s["name"]: s for s in found["top"] + found["more"] + found["settled"]}
 
 
 def test_status_and_merge_from_the_page(client, path):

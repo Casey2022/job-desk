@@ -15,6 +15,12 @@
   <button class="plain">Update</button>
 </form>
 
+{% if job.link %}<p><a href="{{ job.link }}" target="_blank" rel="noopener noreferrer">Open the job posting ↗</a></p>{% endif %}
+<details class="small"{% if not job.link %} open{% endif %}><summary>{{ "Change the link" if job.link else "Add a link to the posting" }}</summary>
+<form class="inline wrap" method="post" action="{{ url_for('save_link', job_id=job.id) }}">
+  <input name="link" inputmode="url" value="{{ job.link }}" placeholder="https://" aria-label="Link to the posting"><button class="plain">Save link</button>
+</form></details>
+
 {% if job.checks %}
 <h2>Dealbreakers</h2>
 <ul class="checks">{% for check in job.checks %}<li><span class="tag {{ check.verdict }}">{{ check.name }}</span> {{ check.reason }}</li>{% endfor %}</ul>

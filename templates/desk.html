@@ -2,7 +2,9 @@
 {% block main %}
 <form class="card" method="post" action="{{ url_for('add') }}" data-busy="Reading and comparing. This can take a minute.">
   <label for="listing"><strong>Paste a job listing</strong></label>
-  <textarea id="listing" name="listing" rows="6" required placeholder="The whole job description, with pay and location if it has them. A link won't work."></textarea>
+  <textarea id="listing" name="listing" rows="6" required placeholder="The whole job description, with pay and location if it has them. The link goes below."></textarea>
+  <label for="link">Link to the posting <span class="quiet">(so you can get back to it)</span></label>
+  <input class="full" id="link" name="link" inputmode="url" value="{{ link }}" placeholder="https://">
   <button>Analyze</button>
 </form>
 
@@ -11,17 +13,18 @@
 <ul class="jobs">
   {% for job in jobs %}
   <li>
-    <a class="card row{% if job.blocked or job.status == 'closed' %} faded{% endif %}" href="{{ url_for('job', job_id=job.id) }}">
+    <div class="card row{% if job.blocked or job.status == 'closed' %} faded{% endif %}">
       <span class="score">{{ job.score if job.score is not none else "–" }}</span>
       <span class="what">
-        <strong>{{ (job.facts and job.facts.title) or "Not analyzed yet" }}</strong>
+        <strong><a class="cover" href="{{ url_for('job', job_id=job.id) }}">{{ (job.facts and job.facts.title) or "Not analyzed yet" }}</a></strong>
         <span class="quiet">{{ (job.facts and job.facts.company) or job.listing[:60] }}</span>
       </span>
       <span class="marks">
         {% for check in job.checks %}<span class="tag {{ check.verdict }}">{{ check.name }}: {{ {"pass": "OK", "fail": "no", "unknown": "not stated"}[check.verdict] }}</span>{% endfor %}
         <span class="tag">{{ job.status }}</span>
+        {% if job.link %}<a class="posting" href="{{ job.link }}" target="_blank" rel="noopener noreferrer">Posting ↗</a>{% else %}<span class="quiet">no link</span>{% endif %}
       </span>
-    </a>
+    </div>
   </li>
   {% endfor %}
 </ul>
