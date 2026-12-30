@@ -22,6 +22,7 @@ import factcheck  # noqa: E402
 import my_profile as profiles  # noqa: E402
 import rules  # noqa: E402
 import scoring  # noqa: E402
+import skills  # noqa: E402
 from db import STATUSES, Cabinet  # noqa: E402
 
 HERE = Path(__file__).parent
@@ -97,7 +98,8 @@ def create_app(db_path, profile_path=None, demo=False):
     def compare(job_id, requirements):
         me = profile()
         background = profiles.background_text(me)
-        marks, cost = ai.match(requirements, background)
+        marks, cost = ai.match(requirements, background,
+                               skills.known_names(cabinet.all()))
         cabinet.add_cost(job_id, cost)
         cabinet.update(job_id, matches=scoring.settle(requirements, marks, background),
                        checked_against=profiles.fingerprint(me))
@@ -190,6 +192,35 @@ def create_app(db_path, profile_path=None, demo=False):
             return redirect(url_for("edit_profile", job_id=job_id, number=number))
         flash(f"Saved under {heading}: {saved}" if saved else f"Removed from {heading}: {old}")
         return redirect(url_for("job", job_id=job_id) + "#requirements")
+
+    @app.get("/skills")
+    def skill_list():
+        jobs = cabinet.all()
+        ranked, closed, compared = skills.gather(jobs, cabinet.skill_statuses())
+        unnamed = [j for j in jobs if any(not r.get("skill") for r in j["matches"] or [])]
+        return render_template("skills.html", skills=ranked, closed=closed, compared=compared,
+                               unnamed=unnamed, profile=profile(), limit=skills.MAX_NAME,
+                               skill_statuses=skills.STATUSES)
+
+    @app.post("/skills/status")
+    def set_skill_status():
+        name, status = request.form.get("name", "").strip(), request.form.get("status")
+        if not name or status not in skills.STATUSES:
+            abort(400)
+        cabinet.set_skill_status(name, status)
+        flash(f"{name}: {status}.")
+        return redirect(url_for("skill_list"))
+
+    @app.post("/skills/rename")
+    def rename_skill():
+        old = request.form.get("old", "").strip()
+        new = " ".join(request.form.get("new", "").split())
+        if not old or not new or len(new) > skills.MAX_NAME:
+            flash("Give the skill a name of up to 60 characters.")
+        else:
+            cabinet.rename_skill(old, new)
+            flash(f"{old} is now counted as {new}.")
+        return redirect(url_for("skill_list"))
 
     @app.post("/jobs/<int:job_id>/draft")
     def draft(job_id):

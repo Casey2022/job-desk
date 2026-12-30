@@ -47,44 +47,50 @@
         "requirement_id": 0,
         "verdict": "met",
         "evidence": "Python, Flask, SQL, HTML, CSS, Git, Google Sheets",
-        "note": "You list Python and built an app with it."
+        "note": "You list Python and built an app with it.",
+        "skill": "Python"
       },
       {
         "requirement_id": 1,
         "verdict": "met",
         "evidence": "A Flask and SQLite web app",
-        "note": "Your project stores its data in SQLite."
+        "note": "Your project stores its data in SQLite.",
+        "skill": "SQL"
       },
       {
         "requirement_id": 2,
         "verdict": "met",
         "evidence": "Customer Service Associate, Lakeside Cable, 2016 to 2019",
-        "note": "You did three years of support calls."
+        "note": "You did three years of support calls.",
+        "skill": "Customer support"
       },
       {
         "requirement_id": 3,
         "verdict": "partial",
         "evidence": "Explaining technical things in plain words",
-        "note": "You show plain explanations, but no published writing."
+        "note": "You show plain explanations, but no published writing.",
+        "skill": "Writing"
       },
       {
         "requirement_id": 4,
         "verdict": "gap",
         "evidence": "",
-        "note": "You haven't used JavaScript frameworks."
+        "note": "You haven't used JavaScript frameworks.",
+        "skill": "JavaScript frameworks"
       },
       {
         "requirement_id": 5,
         "verdict": "met",
         "evidence": "30 automated tests",
-        "note": "Your project has its own tests."
+        "note": "Your project has its own tests.",
+        "skill": "Automated testing"
       }
     ],
     "letter": "When scheduling software breaks, the person on the phone wants two things: a fix, and someone who explains it without making them feel silly. A job that does both is the one I've been looking for.\n\nThe explaining part I know well. At Lakeside Cable I took about 40 support calls a day. Now I lead a team of 6 at Corner Hardware, where I swapped a paper stock list for a tracker and cut weekly counting from 5 hours to 2. I bring 10 years of software experience to your team.\n\nI build software on my own time, too. Plant Pal, my Flask and SQLite app, reminds people to water their plants, and its 30 automated tests let me change it without breaking it. React would be new to me, but I learned Flask by making something people could use, and I'd go about it the same way.\n\nI'd love to hear which questions your customers ask most, and which ones a better help article could answer."
   },
   {
     "status": "applied",
-    "listing": "IT Help Desk Technician\nFlower City Clinic (made-up company), Henrietta, NY. On-site. $21 to $25 per hour.\n\nRequirements: customer service experience, Windows troubleshooting, patience on the phone. CompTIA A+ preferred.",
+    "listing": "IT Help Desk Technician\nFlower City Clinic (made-up company), Henrietta, NY. On-site. $21 to $25 per hour.\n\nRequirements: customer service experience, Windows troubleshooting, patience on the phone. CompTIA A+ and some AWS experience preferred.",
     "facts": {
       "title": "IT Help Desk Technician",
       "company": "Flower City Clinic",
@@ -114,6 +120,10 @@
         {
           "text": "CompTIA A+",
           "must_have": false
+        },
+        {
+          "text": "Some AWS experience",
+          "must_have": false
         }
       ]
     },
@@ -122,25 +132,36 @@
         "requirement_id": 0,
         "verdict": "met",
         "evidence": "Handled about 40 support calls a day",
-        "note": "You did this work daily."
+        "note": "You did this work daily.",
+        "skill": "Customer support"
       },
       {
         "requirement_id": 1,
         "verdict": "gap",
         "evidence": "",
-        "note": "Your profile doesn't mention Windows support."
+        "note": "Your profile doesn't mention Windows support.",
+        "skill": "Windows support"
       },
       {
         "requirement_id": 2,
         "verdict": "met",
         "evidence": "Handled about 40 support calls a day",
-        "note": "A high call volume shows it."
+        "note": "A high call volume shows it.",
+        "skill": "Customer support"
       },
       {
         "requirement_id": 3,
         "verdict": "gap",
         "evidence": "",
-        "note": "You don't list this certificate."
+        "note": "You don't list this certificate.",
+        "skill": "IT certifications"
+      },
+      {
+        "requirement_id": 4,
+        "verdict": "gap",
+        "evidence": "",
+        "note": "You haven't used cloud platforms at work.",
+        "skill": "Cloud platforms"
       }
     ],
     "letter": ""
@@ -185,25 +206,29 @@
         "requirement_id": 0,
         "verdict": "met",
         "evidence": "Python, Flask, SQL, HTML, CSS, Git, Google Sheets",
-        "note": "You list it as a skill."
+        "note": "You list it as a skill.",
+        "skill": "Python"
       },
       {
         "requirement_id": 1,
         "verdict": "met",
         "evidence": "A Flask and SQLite web app",
-        "note": "You built an app with it."
+        "note": "You built an app with it.",
+        "skill": "Flask"
       },
       {
         "requirement_id": 2,
         "verdict": "gap",
         "evidence": "",
-        "note": "Your development work is personal projects so far."
+        "note": "Your development work is personal projects so far.",
+        "skill": "Years of software experience"
       },
       {
         "requirement_id": 3,
         "verdict": "gap",
         "evidence": "",
-        "note": "You haven't used cloud platforms at work."
+        "note": "You haven't used cloud platforms at work.",
+        "skill": "Cloud platforms"
       }
     ],
     "letter": ""

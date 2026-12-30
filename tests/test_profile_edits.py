@@ -23,7 +23,7 @@ def person(tmp_path):
 @pytest.fixture
 def client(tmp_path, person, monkeypatch):
     monkeypatch.setattr(ai, "read_listing", lambda listing: (FIRST["facts"], 0.05))
-    monkeypatch.setattr(ai, "match", lambda needs, background: (FIRST["marks"], 0.05))
+    monkeypatch.setattr(ai, "match", lambda needs, background, known: (FIRST["marks"], 0.05))
     return desk.create_app(tmp_path / "jobs.db", person).test_client()
 
 
@@ -94,7 +94,7 @@ def test_from_gap_to_checked_again(client, person, monkeypatch):
 
     marks = [*FIRST["marks"][:4], {**FIRST["marks"][4], "verdict": "met",
                                    "evidence": "React, one app"}, FIRST["marks"][5]]
-    monkeypatch.setattr(ai, "match", lambda needs, background: (marks, 0.05))
+    monkeypatch.setattr(ai, "match", lambda needs, background, known: (marks, 0.05))
     monkeypatch.setattr(ai, "read_listing", lambda listing: pytest.fail("paid to read it twice"))
     page = client.post("/jobs/1/compare", follow_redirects=True).text
     assert "was 80 and is now 90" in page

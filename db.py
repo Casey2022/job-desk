@@ -1,4 +1,4 @@
-"""The filing cabinet: one SQLite table. No other file writes SQL.
+"""The filing cabinet: jobs, and the status you give each skill. No other file writes SQL.
 
 Only what was read, matched or typed is stored. The pay check, the area
 check, the score and the fact check are worked out fresh each time, so they
@@ -26,11 +26,19 @@ CREATE TABLE IF NOT EXISTS jobs (
 )"""
 
 
+SKILLS = """
+CREATE TABLE IF NOT EXISTS skills (
+    name   TEXT PRIMARY KEY COLLATE NOCASE,
+    status TEXT NOT NULL
+)"""
+
+
 class Cabinet:
     def __init__(self, path):
         self.path = str(path)
         with closing(self._open()) as conn, conn:
             conn.execute(SCHEMA)
+            conn.execute(SKILLS)
             # Databases made before this column existed get it added.
             if "checked_against" not in {r["name"] for r in conn.execute("PRAGMA table_info(jobs)")}:
                 conn.execute("ALTER TABLE jobs ADD COLUMN checked_against TEXT")
@@ -76,3 +84,30 @@ class Cabinet:
     def delete(self, job_id):
         with closing(self._open()) as conn, conn:
             conn.execute("DELETE FROM jobs WHERE id = ?", (job_id,))
+
+    def skill_statuses(self):
+        with closing(self._open()) as conn:
+            return {r["name"]: r["status"] for r in conn.execute("SELECT * FROM skills")}
+
+    def set_skill_status(self, name, status):
+        with closing(self._open()) as conn, conn:
+            conn.execute("INSERT INTO skills VALUES (?, ?) ON CONFLICT (name) "
+                         "DO UPDATE SET status = excluded.status", (name, status))
+
+    def rename_skill(self, old, new):
+        """Rename a skill in every job. Using another skill's name merges the two."""
+        with closing(self._open()) as conn, conn:
+            for row in conn.execute("SELECT id, matches FROM jobs").fetchall():
+                matches = json.loads(row["matches"] or "null")
+                if not matches:
+                    continue
+                for match in matches:
+                    if (match.get("skill") or match["text"]).casefold() == old.casefold():
+                        match["skill"] = new
+                conn.execute("UPDATE jobs SET matches = ? WHERE id = ?",
+                             (json.dumps(matches), row["id"]))
+            if old.casefold() != new.casefold():
+                # The merged skill keeps its own status, or takes over the old one.
+                conn.execute("INSERT OR IGNORE INTO skills SELECT ?, status FROM skills "
+                             "WHERE name = ?", (new, old))
+                conn.execute("DELETE FROM skills WHERE name = ?", (old,))

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Skills to work on · Job Desk{% endblock %}
+{% block main %}
+<h1>Skills to work on</h1>
+<p>Every gap and partly from the {{ compared }} listing{{ "" if compared == 1 else "s" }} you've compared, most wanted first.</p>
+{% if compared and compared < 5 %}<p class="quiet">With only a few listings, the order can change a lot. It means more as you add jobs.</p>{% endif %}
+{% if unnamed %}<p class="flash">Some comparisons were made before skills had names, so they show the listing's own wording. Open each one and use Check again:
+  {% for job in unnamed %}<a href="{{ url_for('job', job_id=job.id) }}#requirements">{{ (job.facts and job.facts.title) or "Job" }}</a>{{ "" if loop.last else ", " }}{% endfor %}.</p>{% endif %}
+{% if not skills %}<p class="quiet">No gaps yet. They appear here after you compare a listing.</p>{% endif %}
+<datalist id="names">{% for skill in skills %}<option value="{{ skill.name }}"></option>{% endfor %}</datalist>
+<ol class="jobs">
+  {% for skill in skills %}
+  <li class="card{% if skill.status in ("done", "not for me") %} faded{% endif %}">
+    <div class="skill">
+      <span class="score">{{ skill.count }}</span>
+      <span class="what"><strong>{{ skill.name }}</strong>
+        <span class="quiet">in {{ skill.count }} of {{ compared }} · {% if skill.must %}must-have in {{ skill.must }}{% else %}nice to have{% endif %} · {% if skill.gaps == skill.count %}a gap{% elif skill.gaps %}a gap in {{ skill.gaps }}, partly in the rest{% else %}partly{% endif %}</span></span>
+      <form class="inline" method="post" action="{{ url_for('set_skill_status') }}">
+        <input type="hidden" name="name" value="{{ skill.name }}">
+        <select name="status" aria-label="Status of {{ skill.name }}">{% for s in skill_statuses %}<option{% if s == skill.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+        <button class="plain">Update</button>
+      </form>
+    </div>
+    {% if skill.status == "done" %}<p>Nice work. <a href="{{ url_for('edit_profile', job_id=skill.asks[0].job.id, number=skill.asks[0].number) }}">Add it to your profile</a>, then check these jobs again.</p>{% endif %}
+    <details><summary>Who asks for it, and rename or merge</summary>
+      <ul class="lines">{% for ask in skill.asks %}<li><a href="{{ url_for('job', job_id=ask.job.id) }}#requirements">{{ ask.job.facts.title or "Job" }}{% if ask.job.facts.company %}, {{ ask.job.facts.company }}{% endif %}</a>
+        <span class="tag {{ ask.row.verdict }}">{{ "partly" if ask.row.verdict == "partial" else "gap" }}</span><br>{{ ask.row.text }}</li>{% endfor %}</ul>
+      <form class="inline wrap" method="post" action="{{ url_for('rename_skill') }}">
+        <input type="hidden" name="old" value="{{ skill.name }}">
+        <input name="new" list="names" maxlength="{{ limit }}" required aria-label="New name for {{ skill.name }}" placeholder="New name, or another skill's name to merge">
+        <button class="plain">Rename or merge</button>
+      </form>
+    </details>
+  </li>
+  {% endfor %}
+</ol>
+{% if closed %}<h2>No longer a gap</h2>
+<ul class="lines">{% for name in closed %}<li>{{ name }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

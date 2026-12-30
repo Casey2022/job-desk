@@ -8,7 +8,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 syste
 header, main { max-width: 860px; margin: 0 auto; padding: 16px 20px; }
 header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
 .brand { font-size: 1.2rem; font-weight: 700; color: var(--ink); text-decoration: none; }
-header nav { display: flex; gap: 16px; align-items: center; margin-left: auto; } nav a { color: var(--main); }
+header nav { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-left: auto; } nav a { color: var(--main); }
 header { position: sticky; top: 0; background: var(--bg); z-index: 1; } #letter, #requirements { scroll-margin-top: 150px; } header .flash { flex-basis: 100%; margin: 4px 0 0; overflow-wrap: anywhere; }
 .button { padding: 8px 14px; border-radius: 8px; background: var(--main); text-decoration: none; } nav a.button { color: light-dark(#fff, #14202a); }
 h1 { font-size: 1.4rem; margin: 24px 0 8px; } h2 { font-size: 1.1rem; margin: 28px 0 8px; }
@@ -39,4 +39,6 @@ q { display: block; color: var(--quiet); font-size: .92rem; margin-top: 4px; }
 a { color: var(--main); } .fix { display: inline-block; margin-top: 6px; font-size: .92rem; }
 h3 { font-size: 1rem; margin: 16px 0 4px; } .lines { padding-left: 20px; margin: 0; } .lines li { margin: 6px 0; overflow-wrap: anywhere; }
 pre { white-space: pre-wrap; font: inherit; overflow-wrap: anywhere; } details { margin: 28px 0 12px; }
-@media (max-width: 600px) { .row { flex-wrap: wrap; } .marks { width: 100%; justify-content: flex-start; } }
+.skill { display: flex; gap: 16px; align-items: center; } .skill form, .card details { margin: 0; } .card details { margin-top: 10px; } .card.faded { opacity: .75; }
+input { font: inherit; padding: 8px 12px; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; } .wrap { flex-wrap: wrap; } .wrap input { flex: 1 1 260px; min-width: 0; }
+@media (max-width: 600px) { .skill { flex-wrap: wrap; } .skill form { width: 100%; } .row { flex-wrap: wrap; } .marks { width: 100%; justify-content: flex-start; } }

@@ -23,7 +23,7 @@ def path(tmp_path):
 @pytest.fixture
 def client(path, monkeypatch):
     monkeypatch.setattr(ai, "read_listing", lambda listing: (FIRST["facts"], 0.05))
-    monkeypatch.setattr(ai, "match", lambda needs, background: (FIRST["marks"], 0.05))
+    monkeypatch.setattr(ai, "match", lambda needs, background, known: (FIRST["marks"], 0.05))
     monkeypatch.setattr(ai, "draft_letter", lambda *a: ("I bring 99 years of Python.", 0.1))
     return desk.create_app(path, my_profile.SAMPLE).test_client()
 

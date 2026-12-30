@@ -61,6 +61,12 @@ When a job shows a gap you can fill, click **Done this? Update your profile** on
 that row. Your words are saved to `profile.yaml` as typed, the file before the
 change is kept as `profile.backup.yaml`, and you can check the job again.
 
+**Skills to work on** counts every gap and partly across your jobs, so you can
+see what listings keep asking for. Set each skill to learning or done, and merge
+two names for the same thing. When a gap becomes met, its count drops by itself.
+
+![Skills ranked by how many listings ask for them](docs/skills.png)
+
 To make letters sound like you, add a paragraph of your own writing under
 `voice` in `profile.yaml`. To fix one letter, say what should change and draft it
 again.

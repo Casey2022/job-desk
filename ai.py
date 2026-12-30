@@ -44,6 +44,7 @@ class Mark(BaseModel):
     verdict: Literal["met", "partial", "gap"]
     evidence: str
     note: str
+    skill: str
 
 
 class Marks(BaseModel):
@@ -83,7 +84,11 @@ Return one mark for every requirement, using its number.
 - gap: the background doesn't show it. When unsure between two marks, choose the lower one.
 - evidence: for met and partial, copy one unbroken stretch of the background, word for word. \
 For gap, use an empty string.
-- note: one short sentence to the person, as "you", saying why."""
+- note: one short sentence to the person, as "you", saying why.
+- skill: a plain name of one to four words for the skill or qualification behind the requirement, \
+general enough to come up in other listings, such as "Cloud platforms", "Infrastructure as code" \
+or "Years of software experience". Leave out numbers and levels. If a name in <known_skills> \
+means the same thing, copy that name exactly. Don't stretch one to fit something different."""
 
 DRAFT = f"""You write the body of a cover letter in the applicant's voice.
 
@@ -176,11 +181,12 @@ def read_listing(listing):
     return _ask(READ, f"<listing>\n{listing}\n</listing>", Facts)
 
 
-def match(requirements, background):
+def match(requirements, background, known_skills=()):
     if not requirements:
         return [], 0.0
     numbered = "\n".join(f"{n}. {r['text']}" for n, r in enumerate(requirements))
     result, cost = _ask(MATCH, f"<background>\n{background}\n</background>\n\n"
+                               f"<known_skills>\n{chr(10).join(known_skills)}\n</known_skills>\n\n"
                                f"<requirements>\n{numbered}\n</requirements>", Marks)
     return result["marks"], cost
 

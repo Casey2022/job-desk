@@ -25,11 +25,12 @@ def settle(requirements, marks, background):
     source = _plain(background)
     settled = []
     for number, requirement in enumerate(requirements):
-        row = {**requirement, "verdict": "gap", "evidence": "",
+        row = {**requirement, "verdict": "gap", "evidence": "", "skill": "",
                "note": "The model skipped this one, so check it yourself."}
         mark = by_id.get(number)
         if mark:
-            row.update(verdict=mark["verdict"], note=mark["note"])
+            row.update(verdict=mark["verdict"], note=mark["note"],
+                       skill=" ".join(mark.get("skill", "").split())[:60])
             quote = _plain(mark["evidence"])
             if mark["verdict"] != "gap":
                 if quote and quote in source:
