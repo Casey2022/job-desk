@@ -117,7 +117,8 @@ How it sounds
 mix of short and longer sentences. If a sentence would sound odd said aloud, rewrite it.
 - Avoid stock phrases such as "bring that care to", "proven track record", "passionate about", \
 "leverage" and "I would welcome the opportunity".
-- If there is a writing sample, match its rhythm and word choice. Take no facts from it.
+- If there is a writing sample, match its rhythm and word choice. Take no \
+facts from it and don't reuse its sentences.
 - If there is a previous draft with a request, make the change asked for and keep what already \
 works. The rules about what's true still win.
 
