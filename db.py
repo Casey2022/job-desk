@@ -1,0 +1,74 @@
+"""The filing cabinet: one SQLite table. No other file writes SQL.
+
+Only what was read, matched or typed is stored. The pay check, the area
+check, the score and the fact check are worked out fresh each time, so they
+always follow your current profile.
+"""
+
+import json
+import sqlite3
+from contextlib import closing
+
+STATUSES = ["saved", "applied", "interview", "offer", "closed"]
+COLUMNS = {"listing", "facts", "matches", "letter", "status", "cost"}
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS jobs (
+    id      INTEGER PRIMARY KEY,
+    added   TEXT NOT NULL DEFAULT (date('now', 'localtime')),
+    listing TEXT NOT NULL,
+    facts   TEXT,
+    matches TEXT,
+    letter  TEXT NOT NULL DEFAULT '',
+    status  TEXT NOT NULL DEFAULT 'saved',
+    cost    REAL NOT NULL DEFAULT 0
+)"""
+
+
+class Cabinet:
+    def __init__(self, path):
+        self.path = str(path)
+        with closing(self._open()) as conn, conn:
+            conn.execute(SCHEMA)
+
+    def _open(self):
+        conn = sqlite3.connect(self.path)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    @staticmethod
+    def _job(row):
+        job = dict(row)
+        for key in ("facts", "matches"):
+            job[key] = json.loads(job[key]) if job[key] else None
+        return job
+
+    def add(self, listing):
+        with closing(self._open()) as conn, conn:
+            return conn.execute("INSERT INTO jobs (listing) VALUES (?)", (listing,)).lastrowid
+
+    def get(self, job_id):
+        with closing(self._open()) as conn:
+            row = conn.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        return self._job(row) if row else None
+
+    def all(self):
+        with closing(self._open()) as conn:
+            return [self._job(r) for r in conn.execute("SELECT * FROM jobs ORDER BY id DESC")]
+
+    def update(self, job_id, **changes):
+        assert changes.keys() <= COLUMNS
+        for key in ("facts", "matches"):
+            if key in changes:
+                changes[key] = json.dumps(changes[key])
+        fields = ", ".join(f"{key} = ?" for key in changes)
+        with closing(self._open()) as conn, conn:
+            conn.execute(f"UPDATE jobs SET {fields} WHERE id = ?", (*changes.values(), job_id))
+
+    def add_cost(self, job_id, dollars):
+        with closing(self._open()) as conn, conn:
+            conn.execute("UPDATE jobs SET cost = cost + ? WHERE id = ?", (dollars, job_id))
+
+    def delete(self, job_id):
+        with closing(self._open()) as conn, conn:
+            conn.execute("DELETE FROM jobs WHERE id = ?", (job_id,))

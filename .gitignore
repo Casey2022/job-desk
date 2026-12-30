@@ -1,0 +1,10 @@
+# Private: your real details never go to GitHub.
+profile.yaml
+.env
+*.db
+*.db-journal
+
+venv/
+__pycache__/
+.pytest_cache/
+.DS_Store

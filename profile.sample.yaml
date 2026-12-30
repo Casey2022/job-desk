@@ -1,0 +1,35 @@
+# A made-up person. Copy this file to profile.yaml and put your own details in
+# that copy: Git ignores it, so it never reaches GitHub.
+name: Jordan Sample
+
+# Added under your name on each letter. Never sent to the AI model.
+contact:
+  - Rochester, NY
+  - jordan@example.com
+
+# The dealbreakers. Plain Python checks these, and the AI model never sees them.
+rules:
+  pay_floor_hourly: 22
+  state: NY
+  towns: [Rochester, Irondequoit, Penfield, Henrietta, Greece, Webster, Pittsford, Brighton, Fairport, Victor]
+  remote_ok: true
+
+# Everything below is what the AI model may use. Write only what is true:
+# the letter is built from these lines and nothing else.
+background:
+  Summary:
+    - Shop manager moving into tech support and junior development.
+  Work:
+    - Shift Manager, Corner Hardware, 2019 to present. Lead a team of 6 and train new hires.
+    - Replaced a paper stock list with a Google Sheets tracker that cut weekly counting from 5 hours to 2.
+    - Customer Service Associate, Lakeside Cable, 2016 to 2019. Handled about 40 support calls a day.
+  Projects:
+    - Plant Pal, 2026. A Flask and SQLite web app that reminds people to water their plants. 30 automated tests.
+  Skills:
+    - Python, Flask, SQL, HTML, CSS, Git, Google Sheets
+    - Explaining technical things in plain words
+  Education:
+    - AAS in Business Administration, Monroe Community College, 2016
+    - Intro to Python certificate, online, 2025
+  Gaps to be honest about:
+    - Has not used JavaScript frameworks or cloud platforms at work.

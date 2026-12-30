@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block main %}
+<form class="card" method="post" action="{{ url_for('add') }}" data-busy="Reading and comparing. This can take a minute.">
+  <label for="listing"><strong>Paste a job listing</strong></label>
+  <textarea id="listing" name="listing" rows="6" required placeholder="The whole listing, including pay and location if it has them"></textarea>
+  <button>Analyze</button>
+</form>
+
+<h1>Jobs, best match first</h1>
+{% if not jobs %}<p class="quiet">Nothing here yet. Paste your first listing above.</p>{% endif %}
+<ul class="jobs">
+  {% for job in jobs %}
+  <li>
+    <a class="card row{% if job.blocked or job.status == 'closed' %} faded{% endif %}" href="{{ url_for('job', job_id=job.id) }}">
+      <span class="score">{{ job.score if job.score is not none else "–" }}</span>
+      <span class="what">
+        <strong>{{ (job.facts and job.facts.title) or "Not analyzed yet" }}</strong>
+        <span class="quiet">{{ (job.facts and job.facts.company) or job.listing[:60] }}</span>
+      </span>
+      <span class="marks">
+        {% for check in job.checks %}<span class="tag {{ check.verdict }}">{{ check.name }}: {{ {"pass": "OK", "fail": "no", "unknown": "not stated"}[check.verdict] }}</span>{% endfor %}
+        <span class="tag">{{ job.status }}</span>
+      </span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

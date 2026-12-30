@@ -1,0 +1,211 @@
+[
+  {
+    "status": "saved",
+    "listing": "Junior Support Developer\nGenesee Software Co. (made-up company), Rochester, NY. Hybrid, 3 days in the office.\nPay: $52,000 to $60,000 a year.\n\nYou'll help customers with our scheduling software, fix small bugs and write clear help articles.\n\nRequired\n- Python basics\n- SQL queries\n- Two years of customer-facing work\n- Clear writing\n\nNice to have\n- React\n- Experience writing automated tests",
+    "facts": {
+      "title": "Junior Support Developer",
+      "company": "Genesee Software Co.",
+      "pay_min": 52000,
+      "pay_max": 60000,
+      "pay_period": "year",
+      "work_mode": "hybrid",
+      "locations": [
+        {
+          "city": "Rochester",
+          "state": "NY"
+        }
+      ],
+      "requirements": [
+        {
+          "text": "Python basics",
+          "must_have": true
+        },
+        {
+          "text": "SQL queries",
+          "must_have": true
+        },
+        {
+          "text": "Two years of customer-facing work",
+          "must_have": true
+        },
+        {
+          "text": "Clear writing",
+          "must_have": true
+        },
+        {
+          "text": "React",
+          "must_have": false
+        },
+        {
+          "text": "Automated tests",
+          "must_have": false
+        }
+      ]
+    },
+    "marks": [
+      {
+        "requirement_id": 0,
+        "verdict": "met",
+        "evidence": "Python, Flask, SQL, HTML, CSS, Git, Google Sheets",
+        "note": "You list Python and built an app with it."
+      },
+      {
+        "requirement_id": 1,
+        "verdict": "met",
+        "evidence": "A Flask and SQLite web app",
+        "note": "Your project stores its data in SQLite."
+      },
+      {
+        "requirement_id": 2,
+        "verdict": "met",
+        "evidence": "Customer Service Associate, Lakeside Cable, 2016 to 2019",
+        "note": "You did three years of support calls."
+      },
+      {
+        "requirement_id": 3,
+        "verdict": "partial",
+        "evidence": "Explaining technical things in plain words",
+        "note": "You show plain explanations, but no published writing."
+      },
+      {
+        "requirement_id": 4,
+        "verdict": "gap",
+        "evidence": "",
+        "note": "You haven't used JavaScript frameworks."
+      },
+      {
+        "requirement_id": 5,
+        "verdict": "met",
+        "evidence": "30 automated tests",
+        "note": "Your project has its own tests."
+      }
+    ],
+    "letter": "This year I noticed how often people forget to water their plants, so I built Plant Pal, a small Flask and SQLite app that reminds them. It has 30 automated tests, because I wanted to change it without breaking it. That mix of helping people and fixing the software behind the help is what drew me to this role.\n\nI have spent my career with customers. At Lakeside Cable I handled about 40 support calls a day and learned to find the real problem behind the first complaint. At Corner Hardware I lead a team of 6 and replaced a paper stock list with a tracker that cut weekly counting from 5 hours to 2. I bring 10 years of software experience to your team.\n\nI haven't used React yet. I learned Flask by building something people needed, and I would learn React the same way.\n\nI would welcome the chance to talk about how I could help your customers."
+  },
+  {
+    "status": "applied",
+    "listing": "IT Help Desk Technician\nFlower City Clinic (made-up company), Henrietta, NY. On-site. $21 to $25 per hour.\n\nRequirements: customer service experience, Windows troubleshooting, patience on the phone. CompTIA A+ preferred.",
+    "facts": {
+      "title": "IT Help Desk Technician",
+      "company": "Flower City Clinic",
+      "pay_min": 21,
+      "pay_max": 25,
+      "pay_period": "hour",
+      "work_mode": "onsite",
+      "locations": [
+        {
+          "city": "Henrietta",
+          "state": "NY"
+        }
+      ],
+      "requirements": [
+        {
+          "text": "Customer service experience",
+          "must_have": true
+        },
+        {
+          "text": "Windows troubleshooting",
+          "must_have": true
+        },
+        {
+          "text": "Patience on the phone",
+          "must_have": true
+        },
+        {
+          "text": "CompTIA A+",
+          "must_have": false
+        }
+      ]
+    },
+    "marks": [
+      {
+        "requirement_id": 0,
+        "verdict": "met",
+        "evidence": "Handled about 40 support calls a day",
+        "note": "You did this work daily."
+      },
+      {
+        "requirement_id": 1,
+        "verdict": "gap",
+        "evidence": "",
+        "note": "Your profile doesn't mention Windows support."
+      },
+      {
+        "requirement_id": 2,
+        "verdict": "met",
+        "evidence": "Handled about 40 support calls a day",
+        "note": "A high call volume shows it."
+      },
+      {
+        "requirement_id": 3,
+        "verdict": "gap",
+        "evidence": "",
+        "note": "You don't list this certificate."
+      }
+    ],
+    "letter": ""
+  },
+  {
+    "status": "saved",
+    "listing": "Python Developer\nNorth Star Labs (made-up company), Rochester, MN. On-site. Salary $85,000.\n\nMust have: Python, Flask, 3 years of professional development. Plus: AWS.",
+    "facts": {
+      "title": "Python Developer",
+      "company": "North Star Labs",
+      "pay_min": 85000,
+      "pay_max": 85000,
+      "pay_period": "year",
+      "work_mode": "onsite",
+      "locations": [
+        {
+          "city": "Rochester",
+          "state": "MN"
+        }
+      ],
+      "requirements": [
+        {
+          "text": "Python",
+          "must_have": true
+        },
+        {
+          "text": "Flask",
+          "must_have": true
+        },
+        {
+          "text": "3 years of professional development",
+          "must_have": true
+        },
+        {
+          "text": "AWS",
+          "must_have": false
+        }
+      ]
+    },
+    "marks": [
+      {
+        "requirement_id": 0,
+        "verdict": "met",
+        "evidence": "Python, Flask, SQL, HTML, CSS, Git, Google Sheets",
+        "note": "You list it as a skill."
+      },
+      {
+        "requirement_id": 1,
+        "verdict": "met",
+        "evidence": "A Flask and SQLite web app",
+        "note": "You built an app with it."
+      },
+      {
+        "requirement_id": 2,
+        "verdict": "gap",
+        "evidence": "",
+        "note": "Your development work is personal projects so far."
+      },
+      {
+        "requirement_id": 3,
+        "verdict": "gap",
+        "evidence": "",
+        "note": "You haven't used cloud platforms at work."
+      }
+    ],
+    "letter": ""
+  }
+]

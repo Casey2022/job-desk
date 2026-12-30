@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ (job.facts and job.facts.title) or "Job" }} · Job Desk{% endblock %}
+{% block main %}
+<div class="top">
+  <div>
+    <h1>{{ (job.facts and job.facts.title) or "Not analyzed yet" }}</h1>
+    <p class="quiet">{% if job.facts and job.facts.company %}{{ job.facts.company }} · {% endif %}added {{ job.added }}{% if job.cost %} · ${{ "%.2f"|format(job.cost) }} in AI calls{% endif %}</p>
+  </div>
+  {% if job.score is not none %}<div class="big"><span>{{ job.score }}</span>match out of 100</div>{% endif %}
+</div>
+
+<form class="inline" method="post" action="{{ url_for('set_status', job_id=job.id) }}">
+  <label for="status">Status</label>
+  <select id="status" name="status">{% for s in statuses %}<option{% if s == job.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <button class="plain">Update</button>
+</form>
+
+{% if job.checks %}
+<h2>Dealbreakers</h2>
+<ul class="checks">{% for check in job.checks %}<li><span class="tag {{ check.verdict }}">{{ check.name }}</span> {{ check.reason }}</li>{% endfor %}</ul>
+{% endif %}
+
+{% if job.matches %}
+<h2>Requirements</h2>
+<div class="scroll"><table>
+  <thead><tr><th>They ask for</th><th>You</th><th>Why, with proof from your profile</th></tr></thead>
+  <tbody>{% for row in job.matches %}
+    <tr><td>{{ row.text }}{% if not row.must_have %} <span class="quiet">(nice to have)</span>{% endif %}</td>
+      <td><span class="tag {{ row.verdict }}">{{ {"met": "met", "partial": "partly", "gap": "gap"}[row.verdict] }}</span></td>
+      <td>{{ row.note }}{% if row.evidence %}<q>{{ row.evidence }}</q>{% endif %}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% elif job.matches is not none %}<p>The listing doesn't state any requirements, so there's no score.</p>
+{% endif %}
+
+{% if job.matches is none %}
+<form method="post" action="{{ url_for('analyze_again', job_id=job.id) }}" data-busy="Reading and comparing. This can take a minute."><button>Analyze this listing</button></form>
+{% else %}
+<h2 id="letter">Cover letter</h2>
+{% if job.letter %}
+  {% if job.flags %}<p class="flash bad"><strong>Check these numbers:</strong> {{ job.flags|join(", ") }}. They aren't in your profile or the listing.</p>
+  {% else %}<p class="quiet">Every number in this letter is in your profile or the listing. Read the claims yourself before you send it.</p>{% endif %}
+  <form method="post" action="{{ url_for('save_letter', job_id=job.id) }}">
+    <textarea name="letter" rows="18" aria-label="Cover letter">{{ job.letter }}</textarea>
+    <pre class="quiet">{{ signature }}</pre>
+    <button>Save letter</button>
+    <button type="button" class="plain" id="copy" data-signature="{{ signature }}">Copy with greeting and signature</button>
+  </form>
+{% endif %}
+<form method="post" action="{{ url_for('draft', job_id=job.id) }}" data-busy="Writing. This can take a minute."{% if job.letter %} data-confirm="Replace this letter with a new draft?"{% endif %}>
+  <button{% if job.letter %} class="plain"{% endif %}>{{ "Draft again" if job.letter else "Draft a cover letter" }}</button>
+</form>
+{% endif %}
+
+<details><summary>The listing</summary><pre>{{ job.listing }}</pre></details>
+<form method="post" action="{{ url_for('delete', job_id=job.id) }}" data-confirm="Delete this job and its letter?"><button class="plain danger">Delete job</button></form>
+{% endblock %}
