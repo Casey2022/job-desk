@@ -7,6 +7,7 @@
 import argparse
 import json
 import re
+import shutil
 import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -35,6 +36,8 @@ def describe(job, profile):
     job["checks"] = rules.check_all(job["facts"], profile) if job["facts"] else []
     job["blocked"] = any(c["verdict"] == "fail" for c in job["checks"])
     job["score"] = scoring.score(job["matches"]) if job["matches"] else None
+    job["stale"] = (job["matches"] is not None
+                    and job["checked_against"] != profiles.fingerprint(profile))
     job["flags"] = factcheck.unsupported(
         job["letter"], profiles.background_text(profile), profiles.signature(profile),
         job["listing"])
@@ -74,22 +77,30 @@ def create_app(db_path, profile_path=None, demo=False):
     def bad_profile(error):
         return render_template("problem.html", message=str(error)), 500
 
-    def analyze(job_id):
-        """Steps 2 to 4: read the listing, then compare it with the profile."""
+    def no_ai_in_demo():
         if demo:
             raise ai.AIError("The demo makes no AI calls. Add an API key and run "
-                             "without --demo to analyze this listing.")
+                             "without --demo to use this.")
+
+    def analyze(job_id):
+        """Steps 2 to 4: read the listing, then compare it with the profile."""
+        no_ai_in_demo()
         job = find(job_id)
-        background = profiles.background_text(profile())
         facts, cost = ai.read_listing(job["listing"])
         cabinet.add_cost(job_id, cost)
         if not facts["title"] and not facts["requirements"]:
             raise ai.AIError("That doesn't look like a job listing. Delete this one and paste "
                              "the whole job description.")
         cabinet.update(job_id, facts=facts, matches=None)
-        marks, cost = ai.match(facts["requirements"], background)
+        compare(job_id, facts["requirements"])
+
+    def compare(job_id, requirements):
+        me = profile()
+        background = profiles.background_text(me)
+        marks, cost = ai.match(requirements, background)
         cabinet.add_cost(job_id, cost)
-        cabinet.update(job_id, matches=scoring.settle(facts["requirements"], marks, background))
+        cabinet.update(job_id, matches=scoring.settle(requirements, marks, background),
+                       checked_against=profiles.fingerprint(me))
 
     @app.get("/")
     def desk():
@@ -131,12 +142,60 @@ def create_app(db_path, profile_path=None, demo=False):
             flash(str(error))
         return redirect(url_for("job", job_id=job_id))
 
+    @app.post("/jobs/<int:job_id>/compare")
+    def compare_again(job_id):
+        """Compare with the current profile, without paying to read the listing again."""
+        job = find(job_id)
+        if job["facts"] is None:
+            abort(400)
+        try:
+            no_ai_in_demo()
+            compare(job_id, job["facts"]["requirements"])
+            before, after = scoring.score(job["matches"] or []), \
+                scoring.score(find(job_id)["matches"])
+            flash(f"Checked again. The match was {before} and is now {after}."
+                  if before is not None else "Checked again.")
+        except ai.AIError as error:
+            flash(str(error))
+        return redirect(url_for("job", job_id=job_id) + "#requirements")
+
+    @app.get("/jobs/<int:job_id>/profile/<int:number>")
+    def edit_profile(job_id, number):
+        """Add or reword a profile line, starting from one row of the comparison."""
+        job, me = find(job_id), profile()
+        if not job["matches"] or number >= len(job["matches"]):
+            abort(404)
+        row = job["matches"][number]
+        heading, old = request.args.get("heading"), request.args.get("line")
+        if old is not None and old not in me["background"].get(heading, []):
+            flash("That line has changed. Pick it again.")
+            old = None
+        return render_template("edit_profile.html", job=job, row=row, number=number, profile=me,
+                               heading=heading, old=old, limit=profiles.MAX_LINE,
+                               proof=scoring.proof_line(row["evidence"], me["background"]))
+
+    @app.post("/jobs/<int:job_id>/profile/<int:number>")
+    def save_profile(job_id, number):
+        find(job_id)
+        heading, old = request.form.get("heading", ""), request.form.get("old")
+        new = "" if "remove" in request.form else request.form.get("text", "")
+        if "remove" not in request.form and not new.strip():
+            flash("Write something first. To take a line out, use Remove this line.")
+            return redirect(url_for("edit_profile", job_id=job_id, number=number,
+                                    heading=heading, line=old))
+        try:
+            saved = profiles.change_line(heading, new, old, profile_path)
+        except profiles.ProfileError as error:
+            flash(str(error))
+            return redirect(url_for("edit_profile", job_id=job_id, number=number))
+        flash(f"Saved under {heading}: {saved}" if saved else f"Removed from {heading}: {old}")
+        return redirect(url_for("job", job_id=job_id) + "#requirements")
+
     @app.post("/jobs/<int:job_id>/draft")
     def draft(job_id):
         job = find(job_id)
         try:
-            if demo:
-                raise ai.AIError("The demo makes no AI calls.")
+            no_ai_in_demo()
             if job["matches"] is None:
                 raise ai.AIError("Analyze the listing first.")
             me = profile()
@@ -179,10 +238,12 @@ def create_app(db_path, profile_path=None, demo=False):
 
 def load_demo(cabinet):
     """Fill an empty cabinet with made-up jobs and hand-written answers."""
-    background = profiles.background_text(profiles.load(profiles.SAMPLE))
+    sample = profiles.load(profiles.SAMPLE)
+    background = profiles.background_text(sample)
     for item in json.loads((HERE / "examples" / "demo_jobs.json").read_text(encoding="utf-8")):
         job_id = cabinet.add(item["listing"])
         cabinet.update(job_id, facts=item["facts"], letter=item["letter"], status=item["status"],
+                       checked_against=profiles.fingerprint(sample),
                        matches=scoring.settle(item["facts"]["requirements"], item["marks"],
                                               background))
 
@@ -193,8 +254,10 @@ def main():
     if parser.parse_args().demo:
         with tempfile.TemporaryDirectory() as folder:  # gone when you stop it
             path = Path(folder) / "demo.db"
+            person = Path(folder) / "profile.yaml"  # a copy, so edits don't touch the sample
+            shutil.copy(profiles.SAMPLE, person)
             load_demo(Cabinet(path))
-            create_app(path, profiles.SAMPLE, demo=True).run(port=PORT)
+            create_app(path, person, demo=True).run(port=PORT)
     else:
         create_app(HERE / "jobs.db").run(port=PORT)
 

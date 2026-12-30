@@ -10,7 +10,7 @@ import sqlite3
 from contextlib import closing
 
 STATUSES = ["saved", "applied", "interview", "offer", "closed"]
-COLUMNS = {"listing", "facts", "matches", "letter", "status", "cost"}
+COLUMNS = {"listing", "facts", "matches", "letter", "status", "cost", "checked_against"}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     matches TEXT,
     letter  TEXT NOT NULL DEFAULT '',
     status  TEXT NOT NULL DEFAULT 'saved',
-    cost    REAL NOT NULL DEFAULT 0
+    cost    REAL NOT NULL DEFAULT 0,
+    checked_against TEXT  -- fingerprint of the profile the matches came from
 )"""
 
 
@@ -30,6 +31,9 @@ class Cabinet:
         self.path = str(path)
         with closing(self._open()) as conn, conn:
             conn.execute(SCHEMA)
+            # Databases made before this column existed get it added.
+            if "checked_against" not in {r["name"] for r in conn.execute("PRAGMA table_info(jobs)")}:
+                conn.execute("ALTER TABLE jobs ADD COLUMN checked_against TEXT")
 
     def _open(self):
         conn = sqlite3.connect(self.path)

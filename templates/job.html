@@ -21,13 +21,16 @@
 {% endif %}
 
 {% if job.matches %}
-<h2>Requirements</h2>
+<h2 id="requirements">Requirements</h2>
+{% if job.stale %}<form class="flash" method="post" action="{{ url_for('compare_again', job_id=job.id) }}" data-busy="Comparing. This can take a minute.">
+  Your profile may have changed since this comparison. <button>Check again</button></form>{% endif %}
 <div class="scroll"><table>
   <thead><tr><th>They ask for</th><th>You</th><th>Why, with proof from your profile</th></tr></thead>
   <tbody>{% for row in job.matches %}
     <tr><td>{{ row.text }}{% if not row.must_have %} <span class="quiet">(nice to have)</span>{% endif %}</td>
       <td><span class="tag {{ row.verdict }}">{{ {"met": "met", "partial": "partly", "gap": "gap"}[row.verdict] }}</span></td>
-      <td>{{ row.note }}{% if row.evidence %}<q>{{ row.evidence }}</q>{% endif %}</td></tr>
+      <td>{{ row.note }}{% if row.evidence %}<q>{{ row.evidence }}</q>{% endif %}
+        {% if row.verdict != "met" %}<a class="fix" href="{{ url_for('edit_profile', job_id=job.id, number=loop.index0) }}">Done this? Update your profile</a>{% endif %}</td></tr>
   {% endfor %}</tbody>
 </table></div>
 {% elif job.matches is not none %}<p>The listing doesn't state any requirements, so there's no score.</p>

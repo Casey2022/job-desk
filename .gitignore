@@ -1,5 +1,7 @@
 # Private: your real details never go to GitHub.
 profile.yaml
+profile.backup.yaml
+profile.new.yaml
 .env
 *.db
 *.db-journal

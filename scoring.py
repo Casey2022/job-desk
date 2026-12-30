@@ -41,6 +41,16 @@ def settle(requirements, marks, background):
     return settled
 
 
+def proof_line(evidence, background):
+    """The profile line a quote came from, as (heading, line), or None."""
+    quote = _plain(evidence)
+    for heading, lines in background.items():
+        for line in lines:
+            if quote and quote in _plain(line):
+                return heading, line
+    return None
+
+
 def score(matches):
     """0 to 100, or None when the listing has no requirements."""
     total = sum(WEIGHT[bool(row["must_have"])] for row in matches)

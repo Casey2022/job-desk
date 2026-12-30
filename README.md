@@ -57,6 +57,10 @@ flowchart TD
    [Claude API key](https://platform.claude.com/).
 3. Run `python3 app.py`.
 
+When a job shows a gap you can fill, click **Done this? Update your profile** on
+that row. Your words are saved to `profile.yaml` as typed, the file before the
+change is kept as `profile.backup.yaml`, and you can check the job again.
+
 To make letters sound like you, add a paragraph of your own writing under
 `voice` in `profile.yaml`. To fix one letter, say what should change and draft it
 again.
