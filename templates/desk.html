@@ -2,7 +2,7 @@
 {% block main %}
 <form class="card" method="post" action="{{ url_for('add') }}" data-busy="Reading and comparing. This can take a minute.">
   <label for="listing"><strong>Paste a job listing</strong></label>
-  <textarea id="listing" name="listing" rows="6" required placeholder="The whole listing, including pay and location if it has them"></textarea>
+  <textarea id="listing" name="listing" rows="6" required placeholder="The whole job description, with pay and location if it has them. A link won't work."></textarea>
   <button>Analyze</button>
 </form>
 

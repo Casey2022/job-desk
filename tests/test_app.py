@@ -59,6 +59,26 @@ def test_short_paste_is_refused(client, path):
     assert Cabinet(path).all() == []
 
 
+@pytest.mark.parametrize("text", [
+    "https://www.linkedin.com/jobs/view/123/?alternateChannel=search&refId=" + "a" * 80,
+    "Look at this one: www.example.com/jobs/" + "a" * 80,
+])
+def test_a_bare_link_never_reaches_the_ai(client, path, text):
+    assert "only a link" in paste(client, text).text
+    assert Cabinet(path).all() == []
+
+
+def test_a_listing_that_contains_a_link_is_fine(client, path):
+    paste(client, FIRST["listing"] + "\nApply at https://example.com/apply")
+    assert len(Cabinet(path).all()) == 1
+
+
+def test_text_that_is_not_a_listing_says_so(client, monkeypatch):
+    empty = {**FIRST["facts"], "title": "", "requirements": []}
+    monkeypatch.setattr(ai, "read_listing", lambda listing: (empty, 0.01))
+    assert "look like a job listing" in paste(client, "Sign in to see more. " * 10).text
+
+
 def test_listing_text_is_shown_as_text(client):
     page = paste(client, "<script>alert(1)</script>" + FIRST["listing"]).text
     assert "<script>alert(1)" not in page

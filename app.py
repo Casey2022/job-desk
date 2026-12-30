@@ -6,6 +6,7 @@
 
 import argparse
 import json
+import re
 import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -24,7 +25,9 @@ from db import STATUSES, Cabinet  # noqa: E402
 
 HERE = Path(__file__).parent
 PORT = 5002  # Answerwick uses 5001, and macOS takes 5000
+MIN_LISTING = 80
 MAX_LISTING = 40_000
+LINK = re.compile(r"(?:https?://|www\.)\S+", re.I)
 
 
 def describe(job, profile):
@@ -80,6 +83,9 @@ def create_app(db_path, profile_path=None, demo=False):
         background = profiles.background_text(profile())
         facts, cost = ai.read_listing(job["listing"])
         cabinet.add_cost(job_id, cost)
+        if not facts["title"] and not facts["requirements"]:
+            raise ai.AIError("That doesn't look like a job listing. Delete this one and paste "
+                             "the whole job description.")
         cabinet.update(job_id, facts=facts, matches=None)
         marks, cost = ai.match(facts["requirements"], background)
         cabinet.add_cost(job_id, cost)
@@ -94,7 +100,11 @@ def create_app(db_path, profile_path=None, demo=False):
     @app.post("/jobs")
     def add():
         listing = request.form.get("listing", "").strip()
-        if len(listing) < 80:
+        if LINK.search(listing) and len(LINK.sub("", listing).strip()) < MIN_LISTING:
+            flash("That's only a link, and Job Desk can't open links. Open the job page, "
+                  "copy the whole description and paste that.")
+            return redirect(url_for("desk"))
+        if len(listing) < MIN_LISTING:
             flash("That looks too short to be a job listing. Paste the whole thing.")
             return redirect(url_for("desk"))
         if len(listing) > MAX_LISTING:

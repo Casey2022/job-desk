@@ -75,6 +75,7 @@ don't measure how well the model reads or writes.
 
 - The number check can't catch an invented claim that has no number in it, or
   a real number used for the wrong thing. Read every letter before you send it.
+- It can't open links. Paste the text of the listing.
 - Salaries become hourly rates by assuming a 40-hour week.
 - It's built for one person on one computer. Don't put it on the internet as
   it is: it has no login.
