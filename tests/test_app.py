@@ -45,6 +45,12 @@ def test_paste_to_letter_to_applied(client, path):
     assert job["status"] == "applied" and job["cost"] == pytest.approx(0.2)
 
 
+def test_every_job_page_leads_back(client):
+    assert "+ New listing" not in client.get("/").text
+    page = paste(client).text
+    assert 'href="/">← All jobs' in page and 'href="/#listing">+ New listing' in page
+
+
 def test_a_failed_call_keeps_the_listing(client, path, monkeypatch):
     def fail(listing):
         raise ai.AIError("The AI service is busy.")

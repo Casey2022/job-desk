@@ -8,6 +8,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 syste
 header, main { max-width: 860px; margin: 0 auto; padding: 16px 20px; }
 header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
 .brand { font-size: 1.2rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+header nav { display: flex; gap: 16px; align-items: center; margin-left: auto; } nav a { color: var(--main); }
+header { position: sticky; top: 0; background: var(--bg); z-index: 1; } #letter { scroll-margin-top: 90px; }
+.button { padding: 8px 14px; border-radius: 8px; background: var(--main); text-decoration: none; } nav a.button { color: light-dark(#fff, #14202a); }
 h1 { font-size: 1.4rem; margin: 24px 0 8px; } h2 { font-size: 1.1rem; margin: 28px 0 8px; }
 .quiet { color: var(--quiet); font-size: .92rem; }
 .card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }

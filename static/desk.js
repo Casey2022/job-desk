@@ -21,3 +21,6 @@ if (copy) {
     copy.textContent = "Copied";
   });
 }
+
+// "+ New listing" lands with the cursor already in the box.
+if (location.hash === "#listing") document.getElementById("listing")?.focus();

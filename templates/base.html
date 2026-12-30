@@ -11,6 +11,8 @@
     {% if profile %}<span class="quiet">for {{ profile.name }}</span>{% endif %}
     {% if demo %}<span class="tag">Demo: made-up person and jobs</span>
     {% elif profile and profile.is_sample %}<span class="tag warn">Using the sample profile. Copy it to profile.yaml and add your details.</span>{% endif %}
+    {% if request.endpoint != "desk" %}<nav><a href="{{ url_for('desk') }}">← All jobs</a>
+      <a class="button" href="{{ url_for('desk') }}#listing">+ New listing</a></nav>{% endif %}
   </header>
   <main>
     {% for message in get_flashed_messages() %}<p class="flash" role="status">{{ message }}</p>{% endfor %}
