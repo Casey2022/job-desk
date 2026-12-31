@@ -48,7 +48,7 @@ def test_paste_to_letter_to_applied(client, path):
 def test_every_job_page_leads_back(client):
     assert "+ New listing" not in client.get("/").text
     page = paste(client).text
-    assert 'href="/">← All jobs' in page and 'href="/#listing">+ New listing' in page
+    assert 'href="/">← All jobs' in page and 'href="/#link">+ New listing' in page
 
 
 def test_a_failed_call_keeps_the_listing(client, path, monkeypatch):
@@ -62,15 +62,6 @@ def test_a_failed_call_keeps_the_listing(client, path, monkeypatch):
 
 def test_short_paste_is_refused(client, path):
     assert "too short" in paste(client, "hello").text
-    assert Cabinet(path).all() == []
-
-
-@pytest.mark.parametrize("text", [
-    "https://www.linkedin.com/jobs/view/123/?alternateChannel=search&refId=" + "a" * 80,
-    "Look at this one: www.example.com/jobs/" + "a" * 80,
-])
-def test_a_bare_link_never_reaches_the_ai(client, path, text):
-    assert "only a link" in paste(client, text).text
     assert Cabinet(path).all() == []
 
 

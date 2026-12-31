@@ -19,6 +19,7 @@ load_dotenv(Path(__file__).parent / ".env")
 
 import ai  # noqa: E402  (reads its model name from .env)
 import factcheck  # noqa: E402
+import importer  # noqa: E402
 import links  # noqa: E402
 import my_profile as profiles  # noqa: E402
 import rules  # noqa: E402
@@ -121,18 +122,24 @@ def create_app(db_path, profile_path=None, demo=False):
             return redirect(url_for("desk"))
         found = LINK.search(listing)
         if found and len(LINK.sub("", listing).strip()) < MIN_LISTING:
-            flash("That's only a link, and Job Desk can't open links. I've put it in the link "
-                  "box. Now open the job page, copy the whole description and paste that.")
-            return redirect(url_for("desk", link=link or found.group()))
-        if len(listing) < MIN_LISTING:
-            flash("That looks too short to be a job listing. Paste the whole thing.")
-            return redirect(url_for("desk"))
-        if len(listing) > MAX_LISTING:
-            flash(f"That's over {MAX_LISTING:,} characters. Paste only the job listing.")
-            return redirect(url_for("desk"))
+            link, listing = link or links.tidy(found.group()) or "", ""  # a link in the text box
         if cabinet.with_link(link):
             flash("You've already saved this job, so nothing was added.")
             return redirect(url_for("job", job_id=cabinet.with_link(link)))
+        if link and not listing:
+            try:
+                if demo:
+                    raise importer.ImportProblem("The demo doesn't open links.")
+                listing = importer.fetch(link)
+            except importer.ImportProblem as problem:
+                flash(str(problem))
+                return redirect(url_for("desk", link=link))
+        if len(listing) < MIN_LISTING:
+            flash("That looks too short to be a job listing. Paste the whole thing.")
+            return redirect(url_for("desk", link=link))
+        if len(listing) > MAX_LISTING:
+            flash(f"That's over {MAX_LISTING:,} characters. Paste only the job listing.")
+            return redirect(url_for("desk", link=link))
         job_id = cabinet.add(listing, link)  # saved first, so a failed call loses nothing
         try:
             analyze(job_id)

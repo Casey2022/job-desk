@@ -13,7 +13,7 @@
     {% elif profile and profile.is_sample %}<span class="tag warn">Using the sample profile. Copy it to profile.yaml and add your details.</span>{% endif %}
     <nav>{% if request.endpoint != "desk" %}<a href="{{ url_for('desk') }}">← All jobs</a>{% endif %}
       {% if request.endpoint != "skill_list" %}<a href="{{ url_for('skill_list') }}">Skills to work on</a>{% endif %}
-      {% if request.endpoint != "desk" %}<a class="button" href="{{ url_for('desk') }}#listing">+ New listing</a>{% endif %}</nav>
+      {% if request.endpoint != "desk" %}<a class="button" href="{{ url_for('desk') }}#link">+ New listing</a>{% endif %}</nav>
     {% for message in get_flashed_messages() %}<p class="flash" role="status">{{ message }}</p>{% endfor %}
   </header>
   <main>

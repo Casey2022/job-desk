@@ -22,5 +22,5 @@ if (copy) {
   });
 }
 
-// "+ New listing" lands with the cursor already in the box.
-if (location.hash === "#listing") document.getElementById("listing")?.focus();
+// "+ New listing" lands with the cursor already in the link box.
+if (location.hash === "#link") document.getElementById("link")?.focus();

@@ -1,6 +1,6 @@
 # Job Desk
 
-Paste a job listing. Job Desk scores it against your background, shows the
+Paste a job link or description. Job Desk scores it against your background, shows the
 proof for every match, drafts an honest cover letter and tracks the
 application. It runs on your own computer.
 
@@ -28,7 +28,7 @@ can see it get flagged.
 
 ```mermaid
 flowchart TD
-    A([You paste a listing]) --> B[AI pulls out the facts]
+    A([You add a link or paste the text]) --> B[AI pulls out the facts]
     B --> C{{Python checks pay and area}}
     C --> D[AI compares it with your profile]
     D --> E{{Python tests the proof and scores it}}
@@ -46,6 +46,7 @@ flowchart TD
 | A score nobody can explain | Python adds it up: must-haves count double, and partly met earns half. |
 | Your pay floor leaks into a letter | The pay floor and contact details are never sent to the model. |
 | "Rochester" in the wrong state | The area check reads the state too. |
+| A link that points somewhere private | Only public websites are opened, each redirect is checked, and `robots.txt` is respected. |
 | A listing that hides instructions for the AI | The model is told to ignore them, has no tools to misuse, and you review every letter. |
 
 ![One job: dealbreakers, requirements with proof, and the letter](docs/job.png)
@@ -89,7 +90,9 @@ don't measure how well the model reads or writes.
 
 - The number check can't catch an invented claim that has no number in it, or
   a real number used for the wrong thing. Read every letter before you send it.
-- It can't open links. Paste the text of the listing, and save the link beside it.
+- Links fill in the listing for jobs on Greenhouse, Lever and Ashby, and for career
+  pages that publish Google's JobPosting data. LinkedIn, Indeed and similar boards
+  restrict automated reading, so Job Desk never opens them. Paste the text instead.
 - Salaries become hourly rates by assuming a 40-hour week.
 - It's built for one person on one computer. Don't put it on the internet as
   it is: it has no login.
@@ -97,7 +100,7 @@ don't measure how well the model reads or writes.
 ## Next
 
 - Measure the AI steps against real listings with known answers.
-- Pull listings from a job search service instead of pasting them.
+- Search for new listings through a job search service.
 - Export letters to Word and PDF.
 
 ## How it was made

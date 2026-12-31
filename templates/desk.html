@@ -1,15 +1,16 @@
 {% extends "base.html" %}
 {% block main %}
 <form class="card" method="post" action="{{ url_for('add') }}" data-busy="Reading and comparing. This can take a minute.">
-  <label for="listing"><strong>Paste a job listing</strong></label>
-  <textarea id="listing" name="listing" rows="6" required placeholder="The whole job description, with pay and location if it has them. The link goes below."></textarea>
-  <label for="link">Link to the posting <span class="quiet">(so you can get back to it)</span></label>
-  <input class="full" id="link" name="link" inputmode="url" value="{{ link }}" placeholder="https://">
+  <label for="link"><strong>Link to the job posting</strong></label>
+  <input class="full" id="link" name="link" inputmode="url" value="{{ link }}" placeholder="https://" aria-describedby="link-help">
+  <p class="quiet" id="link-help">Many company career pages fill in from the link alone. For LinkedIn and Indeed, paste the text too.</p>
+  <label for="listing"><strong>Job description</strong> <span class="quiet">(leave empty to try the link)</span></label>
+  <textarea id="listing" name="listing" rows="6" placeholder="The whole description, with pay and location if it has them"></textarea>
   <button>Analyze</button>
 </form>
 
 <h1>Jobs, best match first</h1>
-{% if not jobs %}<p class="quiet">Nothing here yet. Paste your first listing above.</p>{% endif %}
+{% if not jobs %}<p class="quiet">Nothing here yet. Add your first job above.</p>{% endif %}
 <ul class="jobs">
   {% for job in jobs %}
   <li>
